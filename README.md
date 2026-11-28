@@ -2,6 +2,10 @@
 
 SOEN 357 Phase 3, Group SOEN-357-S. V1 continues the final Phase 2 Output C and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
 
+[Public repository](https://github.com/youssefjedidi/vitala) · [Frozen V1 source](https://github.com/youssefjedidi/vitala/tree/v1)
+
+Work on a branch from `main` and open a pull request for changes. Leave `v1` unchanged during participant testing. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
+
 ## Run locally
 
 Use Node.js 22.12 or later and npm.

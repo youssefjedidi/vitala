@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  /* Output A charcoal and yellow. Separate text roles keep light and dark surfaces legible. */
+  --vitala-canvas: #0d0e10;
+  --vitala-surface: #111216;
+  --vitala-panel: #24252b;
+  --vitala-soft: #1b1c21;
+  --vitala-feature: #24252b;
+  --vitala-copy: #f5f5f7;
+  --vitala-subtle: #b1b3bd;
+  --vitala-muted-on-feature: #c5c6cf;
+  --vitala-line: #41434b;
+  --vitala-control-line: #717380;
+  --vitala-accent: #f5d63b;
+  --vitala-primary: #f5d63b;
+  --vitala-on-primary: #111216;
+  --vitala-highlight: #f5d63b;
+  --vitala-on-highlight: #111216;
+  --vitala-selected: #393317;
+  --vitala-on-selected: #f5d63b;
+  --vitala-hover: #303239;
+  --vitala-hover-border: #858795;
+  --vitala-inset-on-feature: #17181d;
+  --vitala-grid-on-feature: #51525b;
+  --vitala-macro-surface: var(--vitala-panel);
+  --vitala-macro-line: var(--vitala-line);
+  --vitala-success: #a6e3bc;
+  --vitala-success-surface: #162b22;
+  --vitala-success-border: #3c765b;
+  --vitala-error: #ffc4be;
+  --vitala-error-surface: #362226;
+  --vitala-error-border: #a15b64;
+
+  --vitala-body-font: "Inter Variable", Inter, system-ui, sans-serif;
+  --vitala-title: 32px;
+  --vitala-feature-title: 26px;
+  --vitala-section-title: 16px;
+  --vitala-body: 14px;
+  --vitala-label: 12px;
+  --vitala-data: 44px;
+  --vitala-heading-weight: 730;
+  --vitala-heading-tracking: -.05em;
+  --vitala-page-inset: 20px;
+  --vitala-card-gap: 12px;
+  --vitala-card-padding: 16px;
+  --vitala-card-radius: 18px;
+  --vitala-control-radius: 12px;
+  --vitala-action-height: 48px;
+  --vitala-target-height: 44px;
+  --vitala-tab-height: 56px;
+  --vitala-selection-gap: 4px;
+  --vitala-selection-radius: 12px;
+  --vitala-press-duration: 120ms;
+  --vitala-motion-ease: cubic-bezier(.22, 1, .36, 1);
+}

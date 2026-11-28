@@ -1,0 +1,10 @@
+Source: Health Canada, Canadian Nutrient File, 2026.
+https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109
+
+Contains information licensed under the Open Government Licence – Canada.
+https://open.canada.ca/en/open-government-licence-canada
+
+Vitala uses the English names, alternate names and five per-100 g values:
+energy (kcal), protein, carbohydrate, fat and fibre. A few names have been
+reformatted for readability. The catalog includes official weights for
+250 mL portions where available.

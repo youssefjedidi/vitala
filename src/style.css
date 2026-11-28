@@ -1,0 +1,367 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../index.html";
+
+@theme inline {
+  --color-surface: var(--vitala-surface);
+  --color-panel: var(--vitala-panel);
+  --color-copy: var(--vitala-copy);
+  --color-subtle: var(--vitala-subtle);
+  --color-line: var(--vitala-line);
+  --color-accent: var(--vitala-accent);
+  --color-forest: var(--vitala-feature);
+  --color-lime: var(--vitala-highlight);
+  --color-on-highlight: var(--vitala-on-highlight);
+  --color-primary: var(--vitala-primary);
+  --color-on-primary: var(--vitala-on-primary);
+  --color-error: var(--vitala-error);
+  --font-sans: var(--vitala-body-font);
+}
+
+@layer base {
+  html { overflow-x: clip; }
+  body { @apply bg-[var(--vitala-canvas)] font-sans text-copy antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--vitala-accent); outline-offset: 3px; }
+  h1 { font: var(--vitala-heading-weight) clamp(28px, 8.2vw, var(--vitala-title)) / 1.12 var(--vitala-body-font); letter-spacing: var(--vitala-heading-tracking); }
+  h1:focus-visible { outline-offset: 4px; }
+  h2 { @apply leading-tight font-bold; font-size: var(--vitala-section-title); letter-spacing: -.025em; }
+}
+
+.app-shell {
+  @apply relative mx-auto flex min-h-dvh w-full max-w-[520px] flex-col bg-surface;
+  --edge: clamp(16px, 5.15vw, var(--vitala-page-inset));
+  overflow-x: clip;
+}
+.brand-bar {
+  @apply flex min-h-12 shrink-0 items-center;
+  padding-inline: var(--edge);
+  padding-top: env(safe-area-inset-top);
+}
+.brand-wordmark { @apply h-auto w-[108px]; }
+
+.frame-content { @apply flex min-w-0 grow flex-col; gap: var(--vitala-card-gap); padding: 0 var(--edge) 1rem; }
+.swipe-screen, .activity-body { touch-action: pan-y pinch-zoom; }
+.page-heading { @apply mt-6 mb-2; }
+.description { @apply mt-2 leading-5 text-subtle; font-size: var(--vitala-body); overflow-wrap: anywhere; }
+.page-heading .description { @apply mt-2; }
+.panel { @apply relative min-w-0 rounded-[var(--vitala-card-radius)] border border-line bg-panel p-[var(--vitala-card-padding)]; }
+.panel-soft { @apply bg-[var(--vitala-soft)]; }
+.panel-success { @apply border-[var(--vitala-success-border)] bg-[var(--vitala-success-surface)]; }
+.panel-success h2 { color: var(--vitala-success); }
+.panel-error { @apply border-[var(--vitala-error-border)] bg-[var(--vitala-error-surface)]; }
+.panel-error h2 { @apply text-error; }
+.card-link { @apply flex min-h-8 w-full items-center justify-between gap-2 text-left; }
+.card-link span { @apply shrink-0 text-sm text-accent; }
+.card-link::after { content: ""; @apply absolute inset-0 rounded-[var(--vitala-card-radius)]; }
+.panel:has(.card-link) { transition: background-color 160ms ease, border-color 160ms ease; }
+@media (hover: hover) {
+  .panel:has(.card-link:hover) { @apply border-[var(--vitala-hover-border)] bg-[var(--vitala-hover)]; }
+}
+
+.frame-actions { @apply mt-auto grid gap-2 pt-5; }
+.meal-portion-actions {
+  @apply sticky z-[1] grid-cols-[auto_1fr] bg-surface py-2;
+  bottom: calc(var(--vitala-tab-height) + 9px + max(8px, env(safe-area-inset-bottom)));
+}
+.meal-portion-actions .button-secondary { min-width: 72px; }
+html:has(.meal-portion-actions) {
+  scroll-padding-bottom: calc(var(--vitala-tab-height) + 25px + var(--vitala-action-height) + max(8px, env(safe-area-inset-bottom)));
+}
+.button {
+  @apply inline-flex min-h-[var(--vitala-action-height)] w-full items-center justify-center gap-2 rounded-[var(--vitala-control-radius)] px-3.5 py-2.5 text-center text-sm leading-snug font-bold;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.button-primary { @apply bg-primary text-on-primary; }
+.button-secondary { @apply border border-[var(--vitala-control-line)] bg-transparent text-copy; }
+.button-text { @apply min-h-[var(--vitala-target-height)] w-auto text-accent; }
+.button:active { transform: scale(.982); }
+@media (hover: hover) {
+  .button-primary:hover { background: color-mix(in srgb, var(--vitala-primary) 88%, var(--vitala-on-primary)); }
+  .button-secondary:hover { @apply bg-[var(--vitala-hover)]; }
+  .button-text:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+.compact-actions { @apply grid grid-cols-2 gap-2; }
+.dashboard-pair { @apply grid grid-cols-2; gap: var(--vitala-card-gap); }
+.dashboard-pair .description { font-variant-numeric: tabular-nums; }
+.dashboard-pair h2 { @apply text-[14px]; }
+.dashboard-pair .description { @apply mt-1 text-xs; }
+.dialog-actions { @apply mt-4 grid gap-2; }
+
+.notice { @apply rounded-[14px] border border-[var(--vitala-success-border)] bg-[var(--vitala-success-surface)] px-3 py-2 text-sm; color: var(--vitala-success); }
+.notice-error { @apply mt-2 border-[var(--vitala-error-border)] bg-[var(--vitala-error-surface)] text-error; }
+.frame-form { @apply flex grow flex-col; gap: var(--vitala-card-gap); }
+.goal-option input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+.plan-selected-goals { margin-top: 8px; font-size: 14px; color: var(--vitala-subtle); }
+.weekly-routines { display: grid; gap: 8px; margin-top: 12px; }
+.weekly-routines details { border-top: 1px solid var(--vitala-line); padding-top: 8px; }
+.weekly-routines summary { cursor: pointer; min-height: 44px; font-size: 14px; line-height: 1.4; }
+.weekly-routines summary strong { color: var(--vitala-accent); margin-right: 8px; }
+.weekly-routines summary span:last-child { display: block; margin-left: 22px; color: var(--vitala-subtle); font-size: 12px; }
+.weekly-routines .plain-list { margin: 8px 0 12px; }
+.active-workout-heading { margin-top: 18px; }
+.active-workout-heading .description { margin: 0; }
+.active-exercise h1 { font-size: clamp(26px, 7.8vw, 32px); }
+.exercise-prescription { margin-top: 8px; color: var(--vitala-accent); font-weight: 650; font-size: 15px; }
+.exercise-figure { display: block; width: 100%; height: 128px; margin: 10px auto; }
+.exercise-figure svg { display: block; width: 100%; height: 100%; }
+.exercise-cue { font-size: 14px; line-height: 1.5; color: var(--vitala-subtle); }
+.session-summary.compact-session-timer { padding: 12px 16px; border: 1px solid var(--vitala-line); border-radius: var(--vitala-card-radius); gap: 8px; }
+.compact-session-timer h2 { font-size: 12px; color: var(--vitala-subtle); letter-spacing: 0; font-weight: 500; }
+.compact-session-timer .session-time { font-size: 30px; margin: 4px 0 0; letter-spacing: -.03em; }
+.compact-session-timer .button { min-width: 112px; }
+.workout-set-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.workout-set-field { min-width: 0; }
+.workout-set-field > label { display: block; font-size: 12px; font-weight: 650; margin-bottom: 6px; }
+.workout-set-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; }
+.workout-set-stepper .button { min-height: 44px; padding: 0; font-size: 22px; }
+.workout-set-stepper input { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--vitala-control-line); border-radius: var(--vitala-control-radius); background: var(--vitala-surface); text-align: center; font-size: 16px; }
+.workout-set-stepper input[aria-invalid] { border-color: var(--vitala-error); }
+.workout-set-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.workout-set-log li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--vitala-line); font-size: 14px; }
+.workout-set-complete { display: grid; gap: 8px; }
+.exercise-navigation .button { padding-inline: 8px; }
+.active-workout-actions { grid-template-columns: 1fr auto; align-items: center; }
+.meal-food-list { margin-top: 8px; }
+.meal-food-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--vitala-line); }
+.meal-food-list strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.meal-food-list .description { margin-top: 4px; font-size: 12px; }
+.meal-item-actions { display: grid; align-content: start; }
+.meal-item-actions .button { padding: 4px 8px; }
+.add-another-food { margin-top: 16px; }
+.meal-total-energy { margin: 8px 0 12px; color: var(--vitala-accent); font-weight: 750; font-size: 28px; letter-spacing: -.04em; }
+.diary-meal { padding: 16px 0; border-bottom: 1px solid var(--vitala-line); }
+.diary-meal:last-child { border: 0; padding-bottom: 0; }
+.diary-meal-heading { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.diary-meal-heading h3 { font-weight: 700; overflow-wrap: anywhere; }
+.diary-meal-heading > strong { flex-shrink: 0; color: var(--vitala-accent); }
+.diary-foods { display: grid; gap: 8px; padding: 12px 0; }
+.diary-foods li { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.diary-foods small { display: block; color: var(--vitala-subtle); font-size: 12px; }
+.diary-meal .compact-actions { margin-top: 12px; }
+@media (max-width: 359px) {
+  .workout-set-fields { grid-template-columns: 1fr; }
+  .active-workout-actions { grid-template-columns: 1fr; }
+  .compact-session-timer .button { min-width: 104px; }
+}
+.fields-grid { @apply grid grid-cols-2; gap: var(--vitala-card-gap); margin-top: var(--vitala-card-gap); }
+.field { @apply grid min-w-0 content-start gap-1.5; }
+.field label { @apply font-semibold text-copy; font-size: var(--vitala-label); }
+.field input, .field select {
+  @apply block min-h-[var(--vitala-action-height)] w-full min-w-0 rounded-[var(--vitala-control-radius)] border border-[var(--vitala-control-line)] bg-surface px-3 py-2 text-base text-copy;
+}
+.field input[aria-invalid], .field select[aria-invalid] { @apply border-error bg-[var(--vitala-error-surface)]; }
+.field input[readonly] { @apply bg-[var(--vitala-soft)] text-subtle; }
+.field-error { @apply text-xs leading-normal text-error; }
+.field-stack { @apply grid; gap: var(--vitala-card-gap); margin-top: var(--vitala-card-gap); }
+.panel h2 + .field { margin-top: var(--vitala-card-gap); }
+.select-wrap { @apply relative min-w-0; }
+.select-wrap select { @apply appearance-none pe-10; }
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: solid var(--vitala-subtle);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.plan-schedule { @apply mt-3 flex flex-wrap; gap: var(--vitala-selection-gap); }
+.plan-schedule li {
+  @apply bg-[var(--vitala-soft)] px-2.5 py-1 text-xs font-semibold text-copy;
+  border-radius: var(--vitala-control-radius);
+}
+.plan-meals { @apply mt-3 grid; gap: var(--vitala-card-gap); }
+.plan-meals li + li { @apply border-t border-line pt-3; }
+.plan-meals strong { @apply block text-sm; }
+.plan-meals .description { @apply mt-1; }
+.meal-idea-name { @apply flex flex-wrap items-baseline gap-x-3 gap-y-1; }
+.meal-idea-name span { @apply text-xs font-semibold text-subtle; }
+.meal-ideas-action { @apply mt-3 w-full justify-between border-t border-line px-0; border-radius: 0; }
+
+.activity-board { @apply rounded-[calc(var(--vitala-card-radius)+7px)] bg-forest p-[var(--vitala-card-padding)] text-white; }
+.activity-board :focus-visible, .trainer-feature :focus-visible { outline-color: var(--vitala-highlight); }
+.activity-top { @apply flex flex-wrap items-center justify-between gap-x-2 gap-y-2; }
+.activity-top h2 { @apply text-[15px]; }
+.segments { @apply grid grid-cols-3 bg-[var(--vitala-inset-on-feature)]; gap: var(--vitala-selection-gap); padding: var(--vitala-selection-gap); border-radius: calc(var(--vitala-selection-radius) + var(--vitala-selection-gap)); }
+.segments .selection-item { @apply min-h-[var(--vitala-target-height)] px-2 text-xs; }
+.selection-item {
+  @apply font-semibold text-subtle;
+  border-radius: var(--vitala-selection-radius);
+  transition: background-color var(--vitala-press-duration) ease, color var(--vitala-press-duration) ease;
+}
+.selection-item[aria-pressed="true"], .selection-item[aria-current="page"] {
+  @apply bg-[var(--vitala-selected)] text-[var(--vitala-on-selected)];
+}
+@media (hover: hover) {
+  .selection-item:hover:not([aria-pressed="true"]):not([aria-current="page"]) { @apply bg-[var(--vitala-hover)]; }
+}
+.activity-body { @apply mt-4; }
+.activity-reading { animation: activity-reveal 200ms var(--vitala-motion-ease) both; }
+@keyframes activity-reveal { from { opacity: .6; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.activity-metrics { @apply flex items-end gap-3; }
+.activity-metrics p { @apply flex items-baseline gap-1.5 text-xs font-medium text-[var(--vitala-muted-on-feature)]; }
+.activity-metrics strong { @apply text-white tabular-nums; font-size: var(--vitala-data); font-weight: 700; line-height: 1; letter-spacing: -.08em; }
+.activity-metrics p + p { @apply border-l border-white/20 pl-3; }
+.activity-metrics p + p strong { font-size: 1.5rem; letter-spacing: -.05em; }
+.activity-day { @apply mt-3 grid min-h-[111px] content-center border-y border-white/15 text-sm text-[var(--vitala-muted-on-feature)]; }
+.button-board {
+  @apply mt-2 min-h-11 justify-between border-t border-white/15 px-0 pt-3 pb-0 text-left text-xs text-[var(--vitala-muted-on-feature)];
+  border-radius: 0;
+}
+.button-board span { @apply text-base text-lime; }
+.button-board:hover { @apply text-lime; }
+
+.session-chart { @apply mt-3 grid grid-cols-[auto_1fr] gap-2; --chart-lines: var(--vitala-line); --chart-bars: var(--vitala-accent); --chart-label: var(--vitala-subtle); }
+.activity-board .session-chart { --chart-lines: var(--vitala-grid-on-feature); --chart-bars: var(--vitala-highlight); --chart-label: var(--vitala-muted-on-feature); }
+.chart-scale { @apply flex h-[112px] min-w-[16px] flex-col justify-between text-right text-xs leading-none tabular-nums; color: var(--chart-label); }
+.session-bars { @apply grid min-w-0 grid-flow-col auto-cols-fr gap-1.5; }
+.session-bar { @apply grid min-w-0 grid-rows-[112px_auto] gap-1.5 text-center text-xs; color: var(--chart-label); }
+.bar-slot { @apply relative; background: linear-gradient(var(--chart-lines),var(--chart-lines)) top/100% 1px no-repeat, linear-gradient(var(--chart-lines),var(--chart-lines)) center/100% 1px no-repeat, linear-gradient(var(--chart-lines),var(--chart-lines)) bottom/100% 1px no-repeat; }
+.bar-slot i { @apply absolute inset-x-[15%] bottom-0 rounded-t-[4px]; background: var(--chart-lines); }
+.bar-slot i.bar-filled { background: var(--chart-bars); animation: bar-reveal 270ms ease-out both; transform-origin: bottom; }
+@keyframes bar-reveal { from { transform: scaleY(.7); opacity: .72; } to { transform: scaleY(1); opacity: 1; } }
+
+.workout-feature, .trainer-feature, .session-summary { @apply relative isolate overflow-hidden rounded-[calc(var(--vitala-card-radius)+7px)] p-[calc(var(--vitala-card-padding)+4px)]; }
+.workout-feature { @apply flex min-h-[158px] flex-col items-start justify-end border border-line bg-forest text-white; }
+.workout-feature h2, .trainer-feature h2 { position: relative; font-family: var(--vitala-body-font); font-size: var(--vitala-feature-title); line-height: 1.07; letter-spacing: var(--vitala-heading-tracking); }
+.workout-feature p, .trainer-feature > p { @apply relative mt-2 text-sm text-[var(--vitala-muted-on-feature)]; }
+.feature-action { @apply relative mt-5 justify-between px-4; }
+.track-lines { @apply pointer-events-none absolute top-[-96px] right-[-104px] -z-10 h-[335px] w-[300px] rotate-[-23deg]; }
+.track-lines i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--vitala-highlight) 25%, var(--vitala-feature));
+  border-radius: 43%;
+}
+.track-lines i:nth-child(2) { inset: 17px; }
+.track-lines i:nth-child(3) { inset: 34px; }
+.track-lines i:nth-child(4) { inset: 51px; }
+.workout-feature .button { @apply w-auto bg-surface; }
+.workout-plan { @apply isolate overflow-hidden; }
+.workout-plan h2 { @apply text-[24px] leading-tight; }
+.plan-card-heading { @apply flex items-start justify-between gap-3; }
+.strength-mark { @apply grid size-11 shrink-0 place-items-center rounded-[var(--vitala-control-radius)] bg-[var(--vitala-selected)] text-accent; }
+.strength-mark svg { @apply size-9; }
+.workout-plan-label { @apply mb-2 text-xs font-semibold text-accent; }
+.workout-plan-actions { @apply mt-4 grid gap-2; }
+.exercise-list { @apply mt-3 divide-y divide-line; }
+.exercise-list li { @apply py-3; }
+.exercise-list li:last-child { @apply pb-0; }
+.exercise-heading { @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm; }
+.exercise-heading span { @apply text-subtle; }
+.session-summary { @apply flex flex-wrap items-center justify-between gap-4 bg-forest text-sm text-[var(--vitala-muted-on-feature)]; }
+.session-summary .button { @apply w-auto; }
+.session-time { @apply my-3 text-6xl leading-none font-semibold text-white tabular-nums; letter-spacing: -.075em; }
+.workout-days { @apply mt-4 min-w-0 border-t border-line pt-1; }
+.workout-days legend { @apply pr-2 text-sm font-semibold; }
+.workout-days .description { @apply text-xs; }
+.weekday-options { @apply mt-2 grid grid-cols-[repeat(auto-fit,minmax(44px,1fr))] gap-1; }
+.weekday-options button { @apply min-h-11 min-w-0 px-0 text-xs; }
+.weekday-options button:disabled, .button:disabled { @apply cursor-default opacity-50; }
+@media (max-width: 410px) {
+  .weekday-options { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+}
+
+.macro-board { @apply rounded-[calc(var(--vitala-card-radius)+7px)] border border-line bg-[var(--vitala-macro-surface)] p-[var(--vitala-card-padding)]; }
+.macro-grid { @apply my-4 grid grid-cols-2 gap-x-4 gap-y-3; }
+.macro-item { @apply min-w-0 border-t border-[var(--vitala-macro-line)] pt-2; }
+.macro-item dt { @apply text-xs font-semibold text-subtle; }
+.macro-item dd { @apply my-1 text-lg font-semibold text-copy tabular-nums; }
+.macro-item dd span { @apply text-xs font-normal text-subtle; }
+.macro-track { @apply h-[5px] overflow-hidden rounded-full bg-[var(--vitala-macro-line)]; }
+.macro-track i { @apply block h-full rounded-full bg-lime; }
+.trainer-feature .button { @apply justify-between; }
+
+.food-search { @apply grid gap-2; }
+.food-option { @apply flex min-h-[var(--vitala-target-height)] w-full items-center justify-between gap-2 border border-line bg-panel px-3 py-2 text-left text-sm; }
+.food-option span { @apply shrink-0 text-xs; }
+.food-energy { @apply mt-2 flex flex-wrap items-baseline gap-x-1 text-sm text-subtle; }
+.food-energy strong { @apply text-3xl font-bold text-copy tabular-nums; }
+.food-energy span { @apply ml-auto text-xs; }
+.food-nutrients { @apply mt-3 grid grid-cols-4 gap-2 border-t border-line pt-3; }
+.food-nutrients dt { @apply text-xs text-subtle; }
+.food-nutrients dd { @apply mt-1 text-sm font-semibold tabular-nums; }
+.food-source { @apply text-xs text-subtle; }
+.meal-input-mode { @apply self-start px-0; }
+.meal-input-mode + .frame-actions { @apply pt-0; }
+
+.trainer-feature { @apply bg-forest text-white; }
+.trainer-feature > p { @apply text-[var(--vitala-muted-on-feature)]; }
+.trainer-feature .button { @apply bg-lime text-on-highlight; }
+.trainer-feature .button:hover { background: color-mix(in srgb, var(--vitala-highlight) 83%, white); }
+.preview-days .workout-days { @apply mt-0 border-0 pt-0; }
+.history { @apply mt-2 grid; }
+.history li { @apply flex min-h-11 items-center justify-between gap-3 border-b border-line py-2 text-sm; }
+.history li:last-child { @apply border-b-0; }
+.history small { @apply mt-0.5 block text-xs text-subtle; }
+.history li > span:last-child { @apply shrink-0 text-subtle; }
+.food-diary li > div { @apply min-w-0 break-words; }
+.food-diary .button { @apply w-auto shrink-0 px-3; }
+.prototype-notice { @apply mt-3 border-t border-line pt-3 text-xs; }
+.calorie-progress progress { @apply mt-1 block h-2 w-full overflow-hidden rounded-full; appearance: none; background: var(--vitala-macro-line); }
+.calorie-progress progress::-webkit-progress-bar { background: var(--vitala-macro-line); }
+.calorie-progress progress::-webkit-progress-value { background: var(--vitala-accent); }
+.calorie-progress progress::-moz-progress-bar { background: var(--vitala-accent); }
+.plain-list { @apply mt-2 grid gap-1 text-sm; }
+.plain-list li::before { content: '•'; @apply mr-2 text-accent; }
+
+.app-nav {
+  @apply sticky bottom-0 z-10 grid shrink-0 grid-cols-4 border-t border-line bg-surface/95 pt-2 backdrop-blur-md;
+  gap: var(--vitala-selection-gap);
+  padding-inline: var(--edge);
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.app-nav button {
+  @apply grid min-h-[var(--vitala-tab-height)] min-w-0 place-content-center justify-items-center gap-1 px-0.5 text-xs;
+}
+.nav-icon { @apply block size-[21px] bg-current; mask: var(--icon) center / contain no-repeat; }
+.app-nav button:nth-child(2) .nav-icon, .app-nav button:nth-child(3) .nav-icon { @apply size-5; }
+
+.skip-link { @apply fixed top-2 left-2 z-20 -translate-y-24 rounded-md bg-primary p-2 text-on-primary; }
+.skip-link:focus { @apply translate-y-0; }
+dialog { @apply fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[420px] overflow-auto rounded-[23px] border border-line bg-surface p-5 text-copy; }
+dialog h2 { @apply text-2xl; }
+dialog[open] { animation: dialog-enter 180ms var(--vitala-motion-ease) both; }
+@keyframes dialog-enter { from { opacity: .6; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+dialog::backdrop { background: rgb(5 6 8 / .75); }
+.moderator-action { @apply flex justify-end; padding-inline: var(--edge); }
+.demo-option { @apply flex min-h-11 cursor-pointer items-center gap-2 text-sm text-subtle; }
+.demo-option input { accent-color: var(--vitala-accent); }
+.goal-options { @apply mt-3 grid gap-2; }
+.goal-option {
+  @apply flex items-center gap-3 rounded-[var(--vitala-control-radius)] border border-[var(--vitala-control-line)] px-3 py-2 text-sm font-semibold;
+  min-height: var(--vitala-action-height);
+  cursor: pointer;
+}
+.goal-option input { accent-color: var(--vitala-accent); }
+.goal-option:has(input:checked) { @apply border-accent bg-[var(--vitala-selected)] text-[var(--vitala-on-selected)]; }
+.goal-option:has(input:focus-visible) { outline: 2px solid var(--vitala-accent); outline-offset: 3px; }
+
+@media (min-width: 560px) {
+  .app-shell { @apply mt-4 min-h-[calc(100dvh-32px)] rounded-[24px] border border-line; }
+  .app-nav { @apply rounded-b-[24px]; }
+}
+@media (max-width: 350px) {
+  .activity-board, .macro-board { @apply p-3; }
+  .segments button { @apply px-1.5; }
+  .dashboard-pair h2 { @apply text-[13px]; }
+  .dashboard-actions .button { @apply px-2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, dialog, dialog * { animation: none !important; transition: none !important; }
+  .button:active { transform: none; }
+}
+
+.meal-swap-row { @apply grid grid-cols-[1fr_auto] items-center gap-3; }
+.meal-swap-row .meal-idea-name { @apply grid gap-1; }
+.meal-swap-row .button { @apply w-auto; }
+.portion-fields { @apply mt-2; }
+.portion-stepper { @apply grid grid-cols-[48px_1fr_48px] items-end gap-2; }
+.portion-stepper:has([aria-invalid="true"]) .button { @apply self-start mt-6; }
+.set-log { @apply mt-3 grid gap-1; }
+.set-log li { @apply rounded-[var(--vitala-control-radius)] border border-line px-3 py-2 text-sm; }
+.workout-set-form { @apply mt-3 grid gap-3; }

@@ -28,6 +28,7 @@ export default function MealForm({ onBack, commit, onEdit, takeMealFailure, init
   const [editingItem, setEditingItem] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
+  const [portionDiscardOpen, setPortionDiscardOpen] = useState(false);
   const [itemToRemove, setItemToRemove] = useState(null);
   const mealId = useRef(initialMeal?.id ?? entryId());
   const saving = useRef(false);
@@ -82,6 +83,16 @@ export default function MealForm({ onBack, commit, onEdit, takeMealFailure, init
       ? (fibreInput.error ? null : fibreInput.value)
       : food[key] * (portion.value / 100)])
   ) : null;
+  const originalItem = items.find(item => item.id === editingItem);
+  const portionChanged = originalItem && food && !manual && (portion.error
+    || portion.value !== originalItem.grams
+    || (missingFibre && (fibreInput.error || fibreInput.value !== originalItem.fibre)));
+
+  function leaveFoodEdit() {
+    setPortionDiscardOpen(false);
+    setEditingItem(null);
+    setStep('compose');
+  }
 
   function submit(event) {
     event.preventDefault();
@@ -359,7 +370,8 @@ export default function MealForm({ onBack, commit, onEdit, takeMealFailure, init
         )}
         <ScreenActions className={food && !manual ? 'meal-portion-actions' : undefined}>
           <Button variant="secondary" onClick={() => {
-            if (editingItem) { setEditingItem(null); setStep('compose'); }
+            if (portionChanged) setPortionDiscardOpen(true);
+            else if (editingItem) leaveFoodEdit();
             else if (food || manual) backToFoodSearch();
             else if (items.length) setStep('compose');
             else cancelMeal();
@@ -368,6 +380,12 @@ export default function MealForm({ onBack, commit, onEdit, takeMealFailure, init
         </ScreenActions>
       </form>
       {discardDialog}
+      {portionDiscardOpen && <ConfirmDialog title="Discard portion changes?" cancelText="Keep editing" confirmText="Discard changes"
+        onClose={() => setPortionDiscardOpen(false)} onConfirm={leaveFoodEdit}>
+        {!portion.error && formatNumber(portion.value) !== formatNumber(originalItem.grams)
+          ? `Your change from ${formatNumber(originalItem.grams)} g to ${formatNumber(portion.value)} g has not been applied.`
+          : 'Your portion changes have not been applied.'}
+      </ConfirmDialog>}
     </>
   );
 }

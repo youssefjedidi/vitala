@@ -1,10 +1,10 @@
 # Vitala
 
-SOEN 357 Phase 3, Group SOEN-357-S. V2 continues the tested V1 derived from Phase 2 Output C and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
+SOEN 357 Phase 3, Group SOEN-357-S. V3 candidate continues V2 derived from Phase 2 Output C and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
 
 [Public repository](https://github.com/youssefjedidi/vitala) · [Frozen V1 source](https://github.com/youssefjedidi/vitala/tree/v1)
 
-Work on a branch from `main` and open a pull request for changes. Leave the tested V1 deployment unchanged. The `v2` branch contains this revision; keep its exact deployment URL with the Round 2 records. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
+This V3 candidate is based on the frozen `v2` source. Review it on a separate branch before freezing V3. Leave V1 and V2 unchanged; record the exact deployment URL for each round. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
 
 ## Run locally
 
@@ -25,11 +25,17 @@ npm run preview -- --host 127.0.0.1 --port 5201 --strictPort
 
 Open http://127.0.0.1:5201/. Cloudflare setup is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## V2 changes
+## V3 candidate changes
+
+- Guided workouts cannot save without a logged set, a completed timed exercise, or positive elapsed time. The error explains how to continue; partial workouts remain supported. Finish opens a duration review screen: timed workouts prefill rounded elapsed minutes, and untimed workouts require an actual duration. Confirm or correct before saving. Running retains its existing manual duration review.
+- Daily calorie progress names the eaten amount, daily target and remaining or over-target balance in visible text and the accessible progress label.
+- V3 uses `vitala-phase3-v3` browser storage. These are technical review changes, pending Round 2 participant evidence and browser verification.
+
+## V2 changes (retained)
 
 - Nutrition puts Add food above a combined intake and nutrient-goals card. Each nutrient keeps its label and gram target, with a separate colour for its progress bar. Edit goals stays in the card header; the diary is one row and Meal ideas expands when needed.
 - Workout keeps a compact planned-session card. Start workout opens the guided session directly; View exercises opens the complete routine and plan controls. Future sessions show the scheduled date and explain that saving today completes that scheduled session. The details screen has expandable exercise instructions and a pinned Back to workouts / Start workout row. The timer still starts manually.
-- V2 stores data under `vitala-phase3-v2`, separately from V1. The original calorie and portion calculations, meal confirmations and save/retry paths are retained.
+- V2 stores data under `vitala-phase3-v2`, separately from V1; V3 uses its own key. The original calorie and portion calculations, meal confirmations and save/retry paths are retained.
 
 The preserved V1 test deployment is https://ae9630e3.vitala-soen357-phase3.pages.dev/. The V2 branch preview is https://v2.vitala-soen357-phase3.pages.dev/. Record the exact deployment URL used in each Round 2 session as well.
 
@@ -53,7 +59,7 @@ Each food's nutrients equal its per-100 g values multiplied by portion grams and
 
 For example, 150 g of cooked white rice contributes 195 kcal and 100 g of roasted chicken breast contributes 165 kcal. Saving both in Lunch adds 360 kcal: the day becomes 1,540 kcal, with 560 kcal remaining against the starting target.
 
-Workouts save elapsed minutes, rounded to a whole minute with a minimum of one. Finishing without using the timer saves the planned duration. Sets keep their individual reps and weights.
+Guided workouts show elapsed minutes rounded to a whole minute with a minimum of one before saving. Untimed workouts require the user to enter actual minutes; the planned duration is never credited automatically. The confirmed whole-number duration (1–360 minutes) is recorded. Sets keep their individual reps and weights.
 
 ## Limits and sources
 

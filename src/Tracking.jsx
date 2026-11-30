@@ -6,8 +6,8 @@ import { mealItems } from './meals.js';
 import { MealIdeas, StrengthMark } from './PlanCards.jsx';
 import { Button, Card, ConfirmDialog, Field, PageTitle, ScreenActions } from './ui.jsx';
 import {
-  dateLabel, equipmentLabel, formatNumber, inPeriod, macroKeys, macroLabels, nextWorkoutDate, sampleCalorieTarget, sampleDay, sortLatest,
-  starterWorkout, suggestedWorkoutDays, totals, validateNumbers, workoutDateLabel, workoutExercises, workoutPlanForDate,
+  calorieProgressDetails, dateLabel, equipmentLabel, formatNumber, inPeriod, macroKeys, macroLabels, nextWorkoutDate, sampleCalorieTarget, sampleDay, sortLatest,
+  appendWorkout, guidedWorkoutReviewMinutes, workoutDurationRule, starterWorkout, suggestedWorkoutDays, totals, validateNumbers, workoutDateLabel, workoutExercises, workoutPlanForDate,
 } from './model.js';
 
 function entryId() {
@@ -80,10 +80,7 @@ function saveWorkout(session, fields, commit) {
     ...fields, activity, id, scheduledFor, date: sampleDay,
     exercises: exercises.map(({ nextSet, ...exercise }) => exercise),
   };
-  commit(data => ({
-    ...data,
-    workouts: data.workouts.some(workout => workout.id === id) ? data.workouts : [...data.workouts, entry],
-  }), 'Workout saved. Your activity total is updated.', 'workout-saved');
+  commit(data => appendWorkout(data, entry), 'Workout saved. Your activity total is updated.', 'workout-saved');
 }
 
 export function Workout({ screen, go, data, session, setSession, commit }) {
@@ -110,9 +107,12 @@ export function Workout({ screen, go, data, session, setSession, commit }) {
   }
 
   function finish() {
-    const elapsed = elapsedWorkoutTime(session, performance.now());
-    const minutes = elapsed > 0 ? Math.max(1, Math.round(elapsed / 60000)) : session.minutes;
-    saveWorkout(session, { minutes }, commit);
+    const now = performance.now();
+    const minutes = guidedWorkoutReviewMinutes(session, now);
+    if (minutes === null) return false;
+    setSession(current => ({ ...current, elapsed: elapsedWorkoutTime(current, now), startedAt: null, draft: { minutes, distance: '' } }));
+    go('workout-review');
+    return true;
   }
 
   function reviewRun() {
@@ -245,8 +245,9 @@ export function Workout({ screen, go, data, session, setSession, commit }) {
 function WorkoutReview({ session, onBack, commit }) {
   const { activity, draft } = session;
   const fields = useFields(draft);
-  const rules = { minutes: { label: 'duration', min: 1, max: 360, whole: true } };
-  if (fields.values.distance.trim()) rules.distance = { label: 'distance', min: 0.1, max: 100 };
+  const guided = session.exercises.length > 0;
+  const rules = { minutes: workoutDurationRule };
+  if (!guided && fields.values.distance.trim()) rules.distance = { label: 'distance', min: 0.1, max: 100 };
 
   function submit(event) {
     event.preventDefault();
@@ -258,15 +259,16 @@ function WorkoutReview({ session, onBack, commit }) {
 
   return (
     <>
-      <PageTitle code="WK-08" title="Review and save run" />
+      <PageTitle code="WK-08" title={guided ? "Review and save workout" : "Review and save run"} />
       <form className="frame-form" noValidate onSubmit={submit}>
         <Card title="Session summary" description={activity}>
           <div className="fields-grid">
             <Field label="Duration (min)" inputMode="numeric" {...fields.input('minutes')} />
-            <Field label="Distance (km, optional)" inputMode="decimal" {...fields.input('distance')} />
+            {!guided && <Field label="Distance (km, optional)" inputMode="decimal" {...fields.input('distance')} />}
           </div>
+          {guided && <p className="description">{session.elapsed > 0 ? 'Check the timer-based duration and correct it if needed.' : 'Enter the actual time spent. Planned minutes are not recorded automatically.'} Only the confirmed duration is saved.</p>}
         </Card>
-        <FormActions cancel={() => onBack(fields.values)} save="Save run" />
+        <FormActions cancel={() => onBack(fields.values)} save={guided ? "Save workout" : "Save run"} />
       </form>
     </>
   );
@@ -277,11 +279,12 @@ function macroLine(values) {
 }
 
 function CalorieProgress({ consumed, target }) {
+  const { intake, balance, value } = calorieProgressDetails(consumed, target);
   return (
     <div className="calorie-progress">
-      <p><strong>{formatNumber(consumed)}</strong> <span>of {formatNumber(target)} kcal</span></p>
-      <progress aria-label="Daily calorie progress" aria-valuetext={`${consumed} of ${target} kcal`} value={Math.min(consumed, target)} max={target} />
-      <p className="description">{consumed > target ? `${formatNumber(consumed - target)} kcal over target` : `${formatNumber(target - consumed)} kcal left`}</p>
+      <p><strong>{formatNumber(consumed)}</strong> <span>kcal eaten of {formatNumber(target)} kcal daily target</span></p>
+      <progress aria-label="Daily calorie progress" aria-valuetext={`${intake}. ${balance}`} value={value} max={target} />
+      <p className="description">{balance}</p>
     </div>
   );
 }

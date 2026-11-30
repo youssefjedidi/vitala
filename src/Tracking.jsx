@@ -30,13 +30,20 @@ function exerciseDose(exercise) {
   return `${exercise.sets} sets × ${exercise.reps} reps${weight}`;
 }
 
-function WorkoutExerciseList({ exercises }) {
+function WorkoutExerciseList({ exercises, collapsible = false }) {
   return (
-    <ol className="exercise-list">
+    <ol className={`exercise-list${collapsible ? ' exercise-list-collapsible' : ''}`}>
       {exercises.map(exercise => (
         <li key={exercise.name}>
-          <div className="exercise-heading"><strong>{exercise.name}</strong><span>{exerciseDose(exercise)}</span></div>
-          {exercise.cue && <p className="description">{exercise.cue}</p>}
+          {collapsible && exercise.cue ? <details>
+            <summary className="exercise-summary">
+              <strong>{exercise.name}</strong><span className="exercise-summary-dose">{exerciseDose(exercise)}</span><span className="exercise-summary-arrow" aria-hidden="true">⌄</span>
+            </summary>
+            <p className="description">{exercise.cue}</p>
+          </details> : <>
+            <div className="exercise-heading"><strong>{exercise.name}</strong><span>{exerciseDose(exercise)}</span></div>
+            {exercise.cue && <p className="description">{exercise.cue}</p>}
+          </>}
         </li>
       ))}
     </ol>
@@ -186,35 +193,42 @@ export function Workout({ screen, go, data, session, setSession, commit }) {
   const nextLabel = scheduledFor ? workoutDateLabel(scheduledFor) : '';
   const planDescription = `${plan.minutes} min · ${equipmentLabel(plan.equipment)} · ${plan.moves.length} ${plan.goal === 'Build strength' ? 'exercises' : 'activities'}`;
   const isDetail = screen === 'workout-history';
-  const planLabel = dueToday ? 'Today’s workout' : 'Next scheduled workout';
+  const cardTitle = !data.plan ? 'Suggested workout' : dueToday ? 'Today’s workout' : 'Next planned workout';
   const todayMessage = scheduledToday ? 'Today’s planned workout is logged.' : 'No workout scheduled for today.';
 
   return (
     <>
       <PageTitle code={isDetail ? 'WK-04' : 'WK-01'} title={isDetail ? plan.title : 'Workout'} description={`Today · ${workoutDateLabel(sampleDay)}`} />
-      {data.plan && !dueToday && <Card title="Today" description={todayMessage} />}
-      <section className="panel workout-plan" aria-labelledby="workout-plan-title">
+      {!isDetail && data.plan && !dueToday && <p className="workout-day-note">{todayMessage}</p>}
+      {isDetail && data.plan && <div className="workout-schedule-note">
+        <p><strong>{dueToday ? 'Scheduled for today' : `Scheduled for ${nextLabel}`}</strong></p>
+        {!dueToday && <p className="description">Saving it today completes this scheduled session.</p>}
+      </div>}
+      <section className={`panel workout-plan ${isDetail ? 'workout-details-card' : 'planned-workout-card'}`} aria-labelledby="workout-plan-title">
         <div className="plan-card-heading">
           <div>
-            {data.plan && <p className="workout-plan-label">{planLabel} · {nextLabel}</p>}
-            <h2 id="workout-plan-title">{plan.title}</h2>
+            {!isDetail && data.plan && !dueToday && <p className="workout-plan-label">Scheduled for {nextLabel}</p>}
+            <h2 id="workout-plan-title">{isDetail ? 'Exercises' : cardTitle}</h2>
+            {!isDetail && <p className="workout-routine-name">{plan.title}</p>}
             <p className="description">{planDescription}</p>
           </div>
-          {plan.goal === 'Build strength' && <StrengthMark />}
+          {isDetail
+            ? <Button variant="text" className="workout-plan-edit" onClick={() => go(data.plan ? 'trainer-edit' : 'trainer')}>{data.plan ? 'Edit plan' : 'Create a plan'}</Button>
+            : plan.goal === 'Build strength' && <StrengthMark />}
         </div>
-        {isDetail ? (
-          <>
-            <WorkoutExerciseList exercises={exercises} />
-            <div className="workout-plan-actions">
-              <Button onClick={() => start(plan, scheduledFor ?? undefined)}>{scheduledFor && !dueToday ? 'Start early' : 'Start workout'}</Button>
-              <Button variant="secondary" onClick={() => go(data.plan ? 'trainer-edit' : 'trainer')}>{data.plan ? 'Edit workout plan' : 'Create a plan'}</Button>
-            </div>
-          </>
-        ) : (
-          <Button className="feature-action" onClick={() => go('workout-history')}>Start planned workout <span aria-hidden="true">→</span></Button>
+        {isDetail ? <WorkoutExerciseList exercises={exercises} collapsible /> : (
+          <div className="workout-start-actions">
+            <Button className="feature-action" onClick={() => start(plan, scheduledFor ?? undefined)}>Start workout <span aria-hidden="true">→</span></Button>
+            {data.plan && !dueToday && <p className="description workout-start-note">Saving it today completes this scheduled session.</p>}
+            <Button variant="text" className="workout-exercises-link" onClick={() => go('workout-history')}>View exercises <span aria-hidden="true">→</span></Button>
+          </div>
         )}
       </section>
-      {today.length > 0 && <Card title="Logged today"><WorkoutLog entries={today} /></Card>}
+      {isDetail && <ScreenActions className="workout-detail-actions">
+        <Button variant="secondary" onClick={() => go('workout')}>Back to workouts</Button>
+        <Button onClick={() => start(plan, scheduledFor ?? undefined)}>Start workout</Button>
+      </ScreenActions>}
+      {!isDetail && today.length > 0 && <Card title="Logged today"><WorkoutLog entries={today} /></Card>}
       {!isDetail && (
         <section className="workout-feature">
           <div className="track-lines" aria-hidden="true"><i /><i /><i /><i /></div>
@@ -223,7 +237,7 @@ export function Workout({ screen, go, data, session, setSession, commit }) {
           <Button variant="secondary" className="feature-action" onClick={() => start()}>Start running <span aria-hidden="true">→</span></Button>
         </section>
       )}
-      <Button variant="text" onClick={() => go('workout-log')}>Workout history</Button>
+      {!isDetail && <Button variant="text" onClick={() => go('workout-log')}>Workout history</Button>}
     </>
   );
 }
@@ -332,32 +346,28 @@ export function Nutrition({ screen, data, go, commit, goalReturn, mealReturn, on
   return (
     <>
       <PageTitle code="NU-01" title="Nutrition" description={dateLabel(sampleDay)} />
-      <Card title="Daily intake"><CalorieProgress consumed={summary.calories} target={calorieTarget} /></Card>
-      <Button onClick={addFood}><span aria-hidden="true">＋</span> Add food</Button>
-      <section className="macro-board" aria-label="Macronutrients">
-        <dl className="macro-grid">
+      <Button className="nutrition-add-food" onClick={addFood}>Add food <span aria-hidden="true">＋</span></Button>
+      <section className="panel nutrition-intake" aria-labelledby="nutrition-intake-title">
+        <div className="nutrition-card-header"><h2 id="nutrition-intake-title">Daily intake</h2><Button variant="text" onClick={() => go('goals')}>Edit goals</Button></div>
+        <CalorieProgress consumed={summary.calories} target={calorieTarget} />
+        <dl className="macro-grid" aria-label="Nutrient goals">
           {macroKeys.map(key => (
-            <div className="macro-item" key={key}>
-              <dt>{macroLabels[key]}</dt>
+            <div className={`macro-item nutrient-${key}`} key={key}>
+              <dt><i aria-hidden="true" />{macroLabels[key]}</dt>
               <dd>{formatNumber(summary[key])} <span>/ {formatNumber(data.goals[key])} g</span></dd>
-              <div className="macro-track" aria-hidden="true">
-                <i style={{ width: Math.min(summary[key] / data.goals[key], 1) * 100 + '%' }} />
-              </div>
+              <div className="macro-track" aria-hidden="true"><i style={{ width: Math.min(summary[key] / data.goals[key], 1) * 100 + '%' }} /></div>
             </div>
           ))}
         </dl>
       </section>
-      <div className="compact-actions">
-        <Button variant="secondary" onClick={() => go('meal-history')}>Today's food diary</Button>
-        <Button variant="secondary" onClick={() => go('goals')}>Edit goals</Button>
-      </div>
-      {data.plan
-        ? <MealIdeas plan={data.plan} onEdit={() => go('trainer-edit')} />
-        : <Card title="Meal ideas" description="Get meal ideas based on your food preferences.">
-            <Button className="meal-ideas-action" variant="text" onClick={() => go('trainer')}>
-              Open Planner <span aria-hidden="true">→</span>
-            </Button>
-          </Card>}
+      <Button variant="secondary" className="nutrition-diary-link" onClick={() => go('meal-history')}>Today's food diary <span aria-hidden="true">→</span></Button>
+      <details className="meal-ideas-disclosure"><summary>Meal ideas <span aria-hidden="true">⌄</span></summary>
+        {data.plan
+          ? <MealIdeas plan={data.plan} onEdit={() => go('trainer-edit')} />
+          : <Card title="Meal ideas" description="Get meal ideas based on your food preferences.">
+              <Button className="meal-ideas-action" variant="text" onClick={() => go('trainer')}>Open Planner <span aria-hidden="true">→</span></Button>
+            </Card>}
+      </details>
     </>
   );
 }

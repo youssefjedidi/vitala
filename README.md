@@ -1,10 +1,10 @@
 # Vitala
 
-SOEN 357 Phase 3, Group SOEN-357-S. V1 continues the final Phase 2 Output C and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
+SOEN 357 Phase 3, Group SOEN-357-S. V2 continues the tested V1 derived from Phase 2 Output C and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
 
 [Public repository](https://github.com/youssefjedidi/vitala) · [Frozen V1 source](https://github.com/youssefjedidi/vitala/tree/v1)
 
-Work on a branch from `main` and open a pull request for changes. Leave `v1` unchanged during participant testing. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
+Work on a branch from `main` and open a pull request for changes. Leave the tested V1 deployment unchanged. The `v2` branch contains this revision; keep its exact deployment URL with the Round 2 records. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
 
 ## Run locally
 
@@ -25,19 +25,27 @@ npm run preview -- --host 127.0.0.1 --port 5201 --strictPort
 
 Open http://127.0.0.1:5201/. Cloudflare setup is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## V1 changes
+## V2 changes
+
+- Nutrition puts Add food above a combined intake and nutrient-goals card. Each nutrient keeps its label and gram target, with a separate colour for its progress bar. Edit goals stays in the card header; the diary is one row and Meal ideas expands when needed.
+- Workout keeps a compact planned-session card. Start workout opens the guided session directly; View exercises opens the complete routine and plan controls. Future sessions show the scheduled date and explain that saving today completes that scheduled session. The details screen has expandable exercise instructions and a pinned Back to workouts / Start workout row. The timer still starts manually.
+- V2 stores data under `vitala-phase3-v2`, separately from V1. The original calorie and portion calculations, meal confirmations and save/retry paths are retained.
+
+The preserved V1 test deployment is https://ae9630e3.vitala-soen357-phase3.pages.dev/. The V2 branch preview is https://v2.vitala-soen357-phase3.pages.dev/. Record the exact deployment URL used in each Round 2 session as well.
+
+## Features carried from V1
 
 - Planner accepts multiple goals and shows how sessions fit the selected days. Lose weight and Maintain weight require a choice between them.
 - Active workouts put the exercise and its instructions first, with a smaller timer. Per-set reps, weights, undo and finish/save remain available.
 - Add food stages one or more foods in a named meal. Save meal updates the diary and totals; editing and removal work on the saved meal.
 
-The exact Output C input is `Vitala-Output-C-0.0.5.zip`. Include it separately in the team's `00_Output-C` folder. Its SHA-256 is `3af46d3ab0a4d260df3c4a4c73a2ddfd2a849f8ce145f8040ac27a26904b3558`. The [published Output C](https://vitala-soen357-c.youssefjedidi2005.workers.dev/) remains separate. V1 uses the browser storage key `vitala-phase3-v1`.
+The exact Output C input is `Vitala-Output-C-0.0.5.zip`. Include it separately in the team's `00_Output-C` folder. Its SHA-256 is `3af46d3ab0a4d260df3c4a4c73a2ddfd2a849f8ce145f8040ac27a26904b3558`. The [published Output C](https://vitala-soen357-c.youssefjedidi2005.workers.dev/) remains separate. V1's `vitala-phase3-v1` browser data is left untouched.
 
 ## Start a participant session
 
 Open `/?moderator=1`, choose Moderator controls, then Reset sample data. Return to `/` for testing. Reset affects this browser and website address only. Moderator controls also offer a deliberate meal-save failure for recovery checks.
 
-The demo day is fixed at Sunday, November 8, 2026. Select Sunday when testing today's planned workout; other days offer Start early. The starting day has two meal entries totalling 1,180 kcal and an editable target of 2,100 kcal. Four saved workouts total 120 minutes. Use the team's shared task scenarios and record template for participant sessions.
+The demo day is fixed at Sunday, November 8, 2026. Select Sunday when testing today's planned workout. Otherwise the next scheduled session is shown; Start workout lets the participant do it today and saving fulfils that scheduled slot. The starting day has two meal entries totalling 1,180 kcal and an editable target of 2,100 kcal. Four saved workouts total 120 minutes. Use the team's shared task scenarios and record template for participant sessions.
 
 ## Calculation rules
 

@@ -1,5 +1,5 @@
 export const sampleDay = '2026-11-08';
-export const storageKey = 'vitala-phase3-v1';
+export const storageKey = 'vitala-phase3-v2';
 export const macroKeys = ['protein', 'carbs', 'fat', 'fibre'];
 export const macroLabels = { protein: 'Protein', carbs: 'Carbohydrates', fat: 'Fat', fibre: 'Fibre' };
 export const sampleCalorieTarget = 2100;

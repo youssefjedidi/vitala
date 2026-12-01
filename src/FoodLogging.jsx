@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadFoodCatalog, searchFoods } from './foods.js';
 import { Button, Card, ConfirmDialog, Field, PageTitle, ScreenActions } from './ui.jsx';
-import { formatNumber, macroKeys, macroLabels, parseNumber, sampleDay, totals, validateNumbers } from './model.js';
+import { formatNumber, macroKeys, macroLabels, parseNumber, parsePortion, sampleDay, totals, validateNumbers } from './model.js';
 import { focusFirstError, useFields } from './forms.js';
 import { makeMeal, mealItems, mealTypes, upsertMeal } from './meals.js';
 
@@ -73,9 +73,7 @@ export default function MealForm({ onBack, commit, onEdit, takeMealFailure, init
   const amount = grams === null ? Number(quantity) : grams / unitWeight;
   const smallerPortion = Math.max(increment, amount - increment);
   const largerPortion = Math.max(increment, amount + increment);
-  const portion = parseNumber(quantity.trim() && Number((grams ?? amount * unitWeight).toFixed(4)), {
-    label: 'portion (g equivalent)', min: 1, max: 5000,
-  });
+  const portion = parsePortion(quantity, Number((grams ?? amount * unitWeight).toFixed(4)), unit);
   const missingFibre = food?.fibre === null;
   const fibreInput = parseNumber(fibre, { label: 'fibre (g)', max: 500 });
   const scaled = food && !portion.error ? Object.fromEntries(

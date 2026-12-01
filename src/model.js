@@ -77,6 +77,22 @@ export function guidedWorkoutReviewMinutes(session, now) {
 
 export const workoutDurationRule = { label: 'duration', min: 1, max: 360, whole: true };
 
+export function workoutDurationNote(elapsed) {
+  return elapsed > 0 && elapsed < 60000
+    ? 'The timer rounds durations under 1 minute up to 1 minute. You can edit the duration before saving.'
+    : '';
+}
+
+export function parsePortion(quantity, grams, unit) {
+  const empty = String(quantity ?? '').trim() === '';
+  if (empty) {
+    const example = unit === 'oz' ? '5 oz' : unit === 'cup' ? '1 cup' : '100 g';
+    const range = unit === 'g' ? 'Use a number from 1 to 5000.' : 'Portions must weigh between 1 g and 5 kg.';
+    return { error: `Enter how much you ate, for example ${example}. ${range}` };
+  }
+  return parseNumber(grams, { label: 'portion (g equivalent)', min: 1, max: 5000 });
+}
+
 export function appendWorkout(data, entry) {
   return data.workouts.some(workout => workout.id === entry.id) ? data : { ...data, workouts: [...data.workouts, entry] };
 }

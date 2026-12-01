@@ -7,7 +7,7 @@ import { MealIdeas, StrengthMark } from './PlanCards.jsx';
 import { Button, Card, ConfirmDialog, Field, PageTitle, ScreenActions } from './ui.jsx';
 import {
   calorieProgressDetails, dateLabel, equipmentLabel, formatNumber, inPeriod, macroKeys, macroLabels, nextWorkoutDate, sampleCalorieTarget, sampleDay, sortLatest,
-  appendWorkout, guidedWorkoutReviewMinutes, workoutDurationRule, starterWorkout, suggestedWorkoutDays, totals, validateNumbers, workoutDateLabel, workoutExercises, workoutPlanForDate,
+  appendWorkout, guidedWorkoutReviewMinutes, workoutDurationNote, workoutDurationRule, starterWorkout, suggestedWorkoutDays, totals, validateNumbers, workoutDateLabel, workoutExercises, workoutPlanForDate,
 } from './model.js';
 
 function entryId() {
@@ -246,6 +246,9 @@ function WorkoutReview({ session, onBack, commit }) {
   const { activity, draft } = session;
   const fields = useFields(draft);
   const guided = session.exercises.length > 0;
+  const durationHelp = workoutDurationNote(session.elapsed) || (guided
+    ? `${session.elapsed > 0 ? 'Check the timer-based duration and correct it if needed.' : 'Enter the actual time spent. Planned minutes are not recorded automatically.'} Only the confirmed duration is saved.`
+    : '');
   const rules = { minutes: workoutDurationRule };
   if (!guided && fields.values.distance.trim()) rules.distance = { label: 'distance', min: 0.1, max: 100 };
 
@@ -262,11 +265,12 @@ function WorkoutReview({ session, onBack, commit }) {
       <PageTitle code="WK-08" title={guided ? "Review and save workout" : "Review and save run"} />
       <form className="frame-form" noValidate onSubmit={submit}>
         <Card title="Session summary" description={activity}>
-          <div className="fields-grid">
-            <Field label="Duration (min)" inputMode="numeric" {...fields.input('minutes')} />
+          <div className={guided ? 'field-stack' : 'fields-grid'}>
+            <Field label="Duration (min)" inputMode="numeric" {...fields.input('minutes')}
+              aria-describedby={[fields.errors.minutes && 'field-minutes-error', durationHelp && 'duration-help'].filter(Boolean).join(' ') || undefined} />
             {!guided && <Field label="Distance (km, optional)" inputMode="decimal" {...fields.input('distance')} />}
           </div>
-          {guided && <p className="description">{session.elapsed > 0 ? 'Check the timer-based duration and correct it if needed.' : 'Enter the actual time spent. Planned minutes are not recorded automatically.'} Only the confirmed duration is saved.</p>}
+          {durationHelp && <p className="description" id="duration-help">{durationHelp}</p>}
         </Card>
         <FormActions cancel={() => onBack(fields.values)} save={guided ? "Save workout" : "Save run"} />
       </form>

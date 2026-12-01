@@ -1,10 +1,10 @@
 # Vitala
 
-SOEN 357 Phase 3, Group SOEN-357-S. V3 candidate continues V2 derived from Phase 2 Output C and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
+SOEN 357 Phase 3, Group SOEN-357-S. V4 continues the merged V3 and supports three tasks: apply a plan, record a planned workout, and log food to update daily totals.
 
 [Public repository](https://github.com/youssefjedidi/vitala) · [Frozen V1 source](https://github.com/youssefjedidi/vitala/tree/v1)
 
-This V3 candidate is based on the frozen `v2` source. Review it on a separate branch before freezing V3. Leave V1 and V2 unchanged; record the exact deployment URL for each round. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
+V4 is based on merged V3 commit `c080f678052d541d1d58141c491efe289063d042`. Keep the earlier testing versions unchanged and record each version's exact deployment URL. The GitHub workflow runs the tests and production build; it can also be started manually from Actions.
 
 ## Run locally
 
@@ -25,11 +25,19 @@ npm run preview -- --host 127.0.0.1 --port 5201 --strictPort
 
 Open http://127.0.0.1:5201/. Cloudflare setup is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## V3 candidate changes
+## V4 changes
+
+- A short note explains the one-minute minimum for a sub-minute timer and says the duration can be edited before saving. The note uses the card's full width. Guided review uses a full-width duration field; run review keeps Duration and Distance together.
+- An empty food portion gets a plain-language instruction and an example in the selected unit. The original 1–5000 g limit, unit conversions and nutrition calculations are retained.
+- The existing 20 tests are retained, with three additional test groups for the new guidance and unchanged portion validation. These technical checks do not establish participant usability or UX outcomes.
+
+V4 keeps the existing `vitala-phase3-v3` storage format and key. Its separate website origin isolates it from the V3 deployment.
+
+## V3 changes (retained)
 
 - Guided workouts cannot save without a logged set, a completed timed exercise, or positive elapsed time. The error explains how to continue; partial workouts remain supported. Finish opens a duration review screen: timed workouts prefill rounded elapsed minutes, and untimed workouts require an actual duration. Confirm or correct before saving. Running retains its existing manual duration review.
 - Daily calorie progress names the eaten amount, daily target and remaining or over-target balance in visible text and the accessible progress label.
-- V3 uses `vitala-phase3-v3` browser storage. These are technical review changes, pending Round 2 participant evidence and browser verification.
+- V3 uses `vitala-phase3-v3` browser storage. Participant results and technical verification are recorded separately in the team report.
 
 ## V2 changes (retained)
 

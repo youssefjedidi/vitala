@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, PageTitle, ScreenActions } from './ui.jsx';
-import { formatNumber, validateNumbers } from './model.js';
+import { Button, Card, Notice, PageTitle, ScreenActions } from './ui.jsx';
+import { formatNumber, guidedWorkoutReviewMinutes, validateNumbers } from './model.js';
 import ExerciseFigure from './ExerciseFigure.jsx';
 
 const workoutSetRules = {
@@ -99,6 +99,7 @@ function WorkoutSets({ exercise, updateExercise }) {
 
 export default function ActiveWorkout({ session, setSession, onCancel, onFinish, onReviewRun }) {
   const [now, setNow] = useState(() => performance.now());
+  const [saveAttempted, setSaveAttempted] = useState(false);
   const exerciseIndex = session.exerciseIndex ?? 0;
   const exercise = session.exercises[exerciseIndex];
   const isRunning = session.startedAt !== null;
@@ -165,7 +166,10 @@ export default function ActiveWorkout({ session, setSession, onCancel, onFinish,
           <Button variant="secondary" disabled={exerciseIndex === session.exercises.length - 1} onClick={() => setSession(current => ({ ...current, exerciseIndex: exerciseIndex + 1 }))}>Next exercise</Button>
         </div>}
         <ScreenActions className="active-workout-actions">
-          {exercise ? <Button onClick={onFinish}>Finish and save workout</Button> : <Button onClick={onReviewRun}>Review run</Button>}
+          {exercise && saveAttempted && guidedWorkoutReviewMinutes(session, now) === null && (
+            <Notice error>Log a set, mark an exercise complete, or use the timer before saving.</Notice>
+          )}
+          {exercise ? <Button onClick={() => { if (onFinish() === false) setSaveAttempted(true); }}>Finish and review workout</Button> : <Button onClick={onReviewRun}>Review run</Button>}
           <Button variant="text" onClick={onCancel}>Discard workout</Button>
         </ScreenActions>
       </div>

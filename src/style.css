@@ -247,7 +247,6 @@ html:has(.meal-portion-actions) {
 .strength-mark { @apply grid size-11 shrink-0 place-items-center rounded-[var(--vitala-control-radius)] bg-[var(--vitala-selected)] text-accent; }
 .strength-mark svg { @apply size-9; }
 .workout-plan-label { @apply mb-2 text-xs font-semibold text-accent; }
-.workout-plan-actions { @apply mt-4 grid gap-2; }
 .exercise-list { @apply mt-3 divide-y divide-line; }
 .exercise-list li { @apply py-3; }
 .exercise-list li:last-child { @apply pb-0; }
@@ -266,7 +265,6 @@ html:has(.meal-portion-actions) {
   .weekday-options { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
 }
 
-.macro-board { @apply rounded-[calc(var(--vitala-card-radius)+7px)] border border-line bg-[var(--vitala-macro-surface)] p-[var(--vitala-card-padding)]; }
 .macro-grid { @apply my-4 grid grid-cols-2 gap-x-4 gap-y-3; }
 .macro-item { @apply min-w-0 border-t border-[var(--vitala-macro-line)] pt-2; }
 .macro-item dt { @apply text-xs font-semibold text-subtle; }
@@ -346,7 +344,7 @@ dialog::backdrop { background: rgb(5 6 8 / .75); }
   .app-nav { @apply rounded-b-[24px]; }
 }
 @media (max-width: 350px) {
-  .activity-board, .macro-board { @apply p-3; }
+  .activity-board { @apply p-3; }
   .segments button { @apply px-1.5; }
   .dashboard-pair h2 { @apply text-[13px]; }
   .dashboard-actions .button { @apply px-2; }
@@ -365,3 +363,61 @@ dialog::backdrop { background: rgb(5 6 8 / .75); }
 .set-log { @apply mt-3 grid gap-1; }
 .set-log li { @apply rounded-[var(--vitala-control-radius)] border border-line px-3 py-2 text-sm; }
 .workout-set-form { @apply mt-3 grid gap-3; }
+
+/* Yellow marks primary actions and total calories; nutrient colours identify their labelled gram goals. */
+.nutrition-add-food { min-height:56px; justify-content:space-between; padding-inline:18px; font-size:16px; }
+.nutrition-intake { padding-top:8px; }
+.nutrition-card-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.nutrition-card-header .button { min-height:44px; padding:0; font-size:12px; font-weight:550; color:var(--vitala-subtle); }
+.nutrition-intake .calorie-progress > p:first-child { margin:2px 0 10px; font-size:20px; font-weight:550; font-variant-numeric:tabular-nums; }
+.nutrition-intake .calorie-progress > p:first-child strong { font-weight:700; }
+.nutrition-intake .calorie-progress > p:first-child span { color:var(--vitala-copy); }
+.nutrition-intake .calorie-progress .description { margin-top:8px; font-size:13px; }
+.nutrition-intake .macro-grid { margin:18px 0 2px; padding-top:17px; border-top:1px solid var(--vitala-line); gap:17px 18px; }
+.nutrition-intake .macro-item { border:0; padding-top:0; }
+.nutrition-intake .macro-item dt { display:flex; align-items:center; gap:6px; font-weight:500; }
+.nutrition-intake .macro-item dt i { width:6px; height:6px; border-radius:50%; background:var(--nutrient); flex-shrink:0; }
+.nutrition-intake .macro-item dd { margin:5px 0 7px; }
+.nutrition-intake .macro-track i { background:var(--nutrient); }
+.nutrient-protein { --nutrient:#8ab4ff; }
+.nutrient-carbs { --nutrient:#e8ad70; }
+.nutrient-fat { --nutrient:#c99ee8; }
+.nutrient-fibre { --nutrient:#7ec9b6; }
+.nutrition-diary-link { min-height:56px; padding-inline:16px; justify-content:space-between; border-color:var(--vitala-line); font-weight:550; }
+.meal-ideas-disclosure { border-bottom:1px solid var(--vitala-line); }
+.meal-ideas-disclosure summary { list-style:none; display:flex; justify-content:space-between; align-items:center; cursor:pointer; min-height:52px; padding-inline:16px; font-size:14px; font-weight:550; }
+.meal-ideas-disclosure summary::-webkit-details-marker { display:none; }
+.meal-ideas-disclosure summary span { color:var(--vitala-subtle); font-size:20px; }
+.meal-ideas-disclosure[open] summary span { transform:rotate(180deg); }
+.meal-ideas-disclosure > .panel { padding:0 16px 16px; border:0; border-radius:0; background:transparent; }
+.meal-ideas-disclosure > .panel > h2 { display:none; }
+.meal-ideas-disclosure summary:focus-visible { outline:2px solid var(--vitala-accent); outline-offset:2px; border-radius:8px; }
+.planned-workout-card { border-color:color-mix(in srgb,var(--vitala-accent) 55%,var(--vitala-line)); }
+.planned-workout-card h2 { font-size:24px; line-height:1.15; }
+.planned-workout-card .plan-card-heading > div { min-width:0; }
+.workout-routine-name { font-size:17px; line-height:1.35; font-weight:650; margin-top:12px; }
+.planned-workout-card .description { font-size:13px; margin-top:5px; }
+
+.workout-start-actions { display:flex; flex-direction:column; gap:4px; margin-top:18px; }
+.workout-start-actions .feature-action { margin-top:0; }
+.workout-exercises-link { align-self:flex-start; padding-inline:0; font-size:13px; font-weight:550; }
+.workout-feature h2 { font-size:20px; }
+
+.workout-day-note { margin:0; color:var(--vitala-subtle); font-size:13px; line-height:1.5; }
+.workout-schedule-note { font-size:14px; }
+.workout-schedule-note .description { margin-top:4px; font-size:13px; }
+.workout-start-note { margin:0; font-size:12px; }
+.workout-details-card .plan-card-heading { align-items:center; }
+.workout-details-card h2 { font-size:16px; }
+.workout-plan-edit { flex-shrink:0; padding-inline:0; min-height:44px; font-size:13px; font-weight:550; }
+.workout-details-card .exercise-list { margin-top:12px; }
+.exercise-list-collapsible li { padding:0; }
+.exercise-summary { display:grid; grid-template-columns:minmax(0,1fr) auto 14px; align-items:center; gap:10px; min-height:52px; padding:12px 0; list-style:none; cursor:pointer; font-size:14px; line-height:1.4; }
+.exercise-summary::-webkit-details-marker { display:none; }
+.exercise-summary-dose { color:var(--vitala-subtle); font-size:12px; }
+.exercise-summary-arrow { color:var(--vitala-subtle); text-align:right; font-size:18px; }
+.exercise-list-collapsible details[open] .exercise-summary-arrow { transform:rotate(180deg); }
+.exercise-list-collapsible details > .description { margin-top:0; padding-bottom:14px; font-size:13px; }
+.workout-detail-actions { position:sticky; z-index:1; bottom:calc(var(--vitala-tab-height) + 9px + max(8px, env(safe-area-inset-bottom))); grid-template-columns:auto 1fr; background:var(--vitala-surface); padding-block:8px; }
+.workout-detail-actions .button-secondary { padding-inline:12px; font-size:12px; }
+html:has(.workout-detail-actions) { scroll-padding-bottom:calc(var(--vitala-tab-height) + 25px + var(--vitala-action-height) + max(8px, env(safe-area-inset-bottom))); }

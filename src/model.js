@@ -1,5 +1,5 @@
 export const sampleDay = '2026-11-08';
-export const storageKey = 'vitala-phase3-v1';
+export const storageKey = 'vitala-phase3-v3';
 export const macroKeys = ['protein', 'carbs', 'fat', 'fibre'];
 export const macroLabels = { protein: 'Protein', carbs: 'Carbohydrates', fat: 'Fat', fibre: 'Fibre' };
 export const sampleCalorieTarget = 2100;
@@ -65,6 +65,29 @@ export function validateNumbers(values, rules) {
     else result[key] = parsed.value;
   }
   return { result, errors };
+}
+
+// An untouched guided session cannot be saved. Untimed progress needs an explicit duration.
+export function guidedWorkoutReviewMinutes(session, now) {
+  const elapsed = session.elapsed + (session.startedAt === null ? 0 : Math.max(0, now - session.startedAt));
+  const recorded = session.exercises.some(exercise => exercise.completed || exercise.loggedSets?.length);
+  if (elapsed <= 0 && !recorded) return null;
+  return elapsed > 0 ? String(Math.max(1, Math.round(elapsed / 60000))) : '';
+}
+
+export const workoutDurationRule = { label: 'duration', min: 1, max: 360, whole: true };
+
+export function appendWorkout(data, entry) {
+  return data.workouts.some(workout => workout.id === entry.id) ? data : { ...data, workouts: [...data.workouts, entry] };
+}
+
+export function calorieProgressDetails(consumed, target) {
+  const difference = target - consumed;
+  return {
+    intake: `${formatNumber(consumed)} kcal eaten of ${formatNumber(target)} kcal daily target`,
+    balance: difference < 0 ? `${formatNumber(-difference)} kcal over target` : `${formatNumber(difference)} kcal remaining`,
+    value: Math.min(consumed, target),
+  };
 }
 
 export function totals(meals) {
